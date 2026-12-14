@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Connexion — TAX-E{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Connexion</h1>
+    {% if erreur is defined %}
+        <p class="erreur" role="alert">{{ erreur }}</p>
+    {% endif %}
+    <form method="post" action="{{ base_url }}connexion">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Téléphone ou e-mail
+            <input type="text" name="identifiant" value="{{ identifiant|default('') }}" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+            <input type="password" name="mot_de_passe" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Se connecter</button>
+    </form>
+</div>
+{% endblock %}

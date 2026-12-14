@@ -107,6 +107,11 @@ if ($savePath !== null && $savePath !== '') {
 if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
+if (PHP_SAPI !== 'cli') {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
+}
 $session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
@@ -137,6 +142,20 @@ $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }
+
+if ($db instanceof SimplePdo) {
+    $container = $container->addRule(\App\Utils\Auth::class, ['shared' => true]);
+    // Fonctions Twig évaluées seulement quand une vue les appelle
+    $twig->addFunction(new \Twig\TwigFunction('utilisateur', function () use ($container) {
+        /** @var \App\Utils\Auth $auth */
+        $auth = $container->create(\App\Utils\Auth::class);
+
+        return $auth->user();
+    }));
+}
+$twig->addFunction(new \Twig\TwigFunction('csrf_token', function () use ($session) {
+    return (new \App\Utils\Csrf($session))->token();
+}));
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);

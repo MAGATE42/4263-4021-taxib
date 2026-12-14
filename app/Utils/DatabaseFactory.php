@@ -48,12 +48,19 @@ final class DatabaseFactory
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
 
-        return new SimplePdo(
+        $db = new SimplePdo(
             $dsn,
             $user !== null && $user !== '' ? (string) $user : null,
             $password !== null ? (string) $password : null,
             $options
         );
+
+        // SQLite ignore les clés étrangères sans ce réglage, à faire par connexion
+        if ($driver === 'sqlite') {
+            $db->exec('PRAGMA foreign_keys = ON');
+        }
+
+        return $db;
     }
 
     private static function buildDsn(Config $config, string $driver): string
@@ -62,6 +69,11 @@ final class DatabaseFactory
             $path = (string) $config->get('database.file_path', '');
             if ($path === '') {
                 throw new InvalidArgumentException('database.file_path is required for sqlite');
+            }
+
+            // Un chemin relatif part de la racine du projet, pas de public/
+            if ($path !== ':memory:' && !preg_match('#^([a-zA-Z]:)?[\\\\/]#', $path)) {
+                $path = dirname(__DIR__, 2) . '/' . $path;
             }
 
             $dir = dirname($path);
