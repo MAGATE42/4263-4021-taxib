@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ voyage.ville_depart }} → {{ voyage.ville_arrivee }} — TAX-E{% endblock %}
+
+{% block body %}
+<div class="card">
+    <p><a href="{{ base_url }}voyages">← Tous les voyages</a></p>
+    <h1>{{ voyage.ville_depart }} → {{ voyage.ville_arrivee }}</h1>
+    <p>Départ le {{ voyage.date_depart|date('d/m/Y') }} à {{ voyage.heure_depart }}</p>
+    <p>Tarif : <strong>{{ voyage.prix|number_format(0, ',', ' ') }} Ar</strong></p>
+    <p>Catégorie : {{ voyage.categorie }}{% if voyage.categorie_description %} ({{ voyage.categorie_description }}){% endif %}</p>
+    <p>Véhicule : {{ voyage.modele|default('non précisé') }}, {{ voyage.places }} places</p>
+    {% if voyage.distance %}<p>Distance : {{ voyage.distance }} km</p>{% endif %}
+    <p class="muted">La réservation en ligne arrive bientôt.</p>
+</div>
+{% endblock %}

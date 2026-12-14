@@ -1,0 +1,55 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Voyages — TAX-E{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Rechercher un voyage</h1>
+    <form method="get" action="{{ base_url }}voyages">
+        {% for champ in [
+            {nom: 'depart', libelle: 'Départ', options: choix.departs},
+            {nom: 'arrivee', libelle: 'Destination', options: choix.arrivees},
+            {nom: 'categorie', libelle: 'Catégorie', options: choix.categories}
+        ] %}
+            <label>{{ champ.libelle }}
+                <select name="{{ champ.nom }}">
+                    <option value="">Tous les choix</option>
+                    {% for option in champ.options %}
+                        <option value="{{ option }}" {% if attribute(filtres, champ.nom) == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endfor %}
+        <label>Date
+            <input type="date" name="date" value="{{ filtres.date }}">
+        </label>
+        <label>Trier par
+            <select name="tri">
+                {% for valeur, libelle in {date: 'Date de départ', prix: 'Prix croissant', prix_desc: 'Prix décroissant'} %}
+                    <option value="{{ valeur }}" {% if filtres.tri == valeur %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Rechercher</button>
+        <a href="{{ base_url }}voyages">Effacer les filtres</a>
+    </form>
+</div>
+
+<div class="card">
+    {% if voyages is empty %}
+        <p>Aucun voyage ne correspond à votre recherche.</p>
+    {% else %}
+        <ul class="posts">
+            {% for v in voyages %}
+                <li>
+                    <a href="{{ base_url }}voyages/{{ v.id }}"><strong>{{ v.ville_depart }} → {{ v.ville_arrivee }}</strong></a>
+                    <div class="muted">
+                        {{ v.date_depart|date('d/m/Y') }} à {{ v.heure_depart }} · {{ v.categorie }} ·
+                        {{ v.prix|number_format(0, ',', ' ') }} Ar
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}
